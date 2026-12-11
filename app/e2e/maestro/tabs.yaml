@@ -1,5 +1,6 @@
-# Signs in with a seeded one-time link and walks the three tabs, taking a screenshot of
+# Signs in with a seeded one-time link and walks the screens, taking a screenshot of
 # each. Run by .github/workflows/mobile.yml against a local API with sample data.
+# The seeded lines wait in "Para revisar", so Transações shows its two segments.
 appId: com.bomfimthiago.dailymoney
 ---
 - launchApp:
@@ -10,42 +11,47 @@ appId: com.bomfimthiago.dailymoney
     visible: 'Enviar link para entrar'
     timeout: 60000
 - openLink: dailymoney://entrar?token=${TOKEN}
+# Início: the month's figures sit at the top; the latest lines come further down.
 - extendedWaitUntil:
-    visible: '(?i)últimos movimentos'
+    visible: 'Sobrou no mês'
     timeout: 60000
 - waitForAnimationToEnd
 - takeScreenshot: 01-inicio
+- scrollUntilVisible:
+    element:
+      text: '(?i)últimos movimentos'
+    direction: DOWN
+- waitForAnimationToEnd
+- takeScreenshot: 01-inicio-ultimos-movimentos
+# Investimentos: the bank's portfolio and the link to the connected banks.
 - tapOn:
     id: tab-Investimentos
-- extendedWaitUntil:
-    visible:
-      id: segment-produtos
+- scrollUntilVisible:
+    element:
+      id: banks-link
+    direction: DOWN
     timeout: 15000
 - waitForAnimationToEnd
-- takeScreenshot: 02-investimentos-carteira
-- tapOn:
-    id: segment-produtos
-- waitForAnimationToEnd
-- takeScreenshot: 02-investimentos-produtos
-- tapOn:
-    id: segment-movimentos
-- waitForAnimationToEnd
-- takeScreenshot: 03-investimentos-movimentos
+- takeScreenshot: 02-investimentos
+# Transações: the list, and the lines waiting for review.
 - tapOn:
     id: tab-Transações
 - extendedWaitUntil:
     visible:
-      id: segment-transferencias
+      id: segment-lista
     timeout: 15000
 - waitForAnimationToEnd
-- takeScreenshot: 04-transacoes-lista
+- takeScreenshot: 03-transacoes-lista
 - tapOn:
-    id: segment-transferencias
+    id: segment-revisar
 - waitForAnimationToEnd
-- takeScreenshot: 05-transacoes-transferencias
+- takeScreenshot: 04-transacoes-revisar
+# Categorias and Responsáveis open from the foot of Início.
 - tapOn:
     id: tab-Início
-- assertVisible: '(?i)últimos movimentos'
+- extendedWaitUntil:
+    visible: 'Sobrou no mês'
+    timeout: 15000
 - scrollUntilVisible:
     element:
       id: link-categorias
@@ -57,7 +63,7 @@ appId: com.bomfimthiago.dailymoney
       id: segment-income
     timeout: 15000
 - waitForAnimationToEnd
-- takeScreenshot: 06-categorias
+- takeScreenshot: 05-categorias
 - tapOn:
     id: tab-Início
 - scrollUntilVisible:
@@ -67,7 +73,8 @@ appId: com.bomfimthiago.dailymoney
 - tapOn:
     id: link-responsaveis
 - extendedWaitUntil:
-    visible: 'CONTAS'
+    visible:
+      id: add-person
     timeout: 15000
 - waitForAnimationToEnd
-- takeScreenshot: 07-responsaveis
+- takeScreenshot: 06-responsaveis
