@@ -3,8 +3,10 @@
 from decimal import Decimal
 from typing import Any
 
+import pytest
 from httpx import AsyncClient
 
+from app.connections.services import sync_service
 from tests.integration import test_card_bills_api as cards
 from tests.integration.conftest import auth, login
 from tests.integration.test_card_bills_api import FakeCardBank, _card_tx, _connect, _sync
@@ -36,7 +38,11 @@ async def _card_id(client: AsyncClient, h: dict[str, str]) -> str:
     return str(card["id"])
 
 
-async def test_purchases_move_to_the_bill_month(client: AsyncClient, bank: FakeCardBank) -> None:
+async def test_purchases_move_to_the_bill_month(
+    client: AsyncClient, bank: FakeCardBank, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # The later sync reads back from today; let it reach these fixed 2026 dates on any day.
+    monkeypatch.setattr(sync_service, "OVERLAP_DAYS", 10_000)
     h = auth(await login(client))
     bank.card = [dict(t) for t in CARD]
     await _sync(client, h, await _connect(client, h))
